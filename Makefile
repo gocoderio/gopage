@@ -1,2 +1,2 @@
-gopanel: *.go *.m *.h shim.js go.mod
-	CGO_ENABLED=1 go build -o gopanel .
+gopanel: *.go shim.js go.mod
+	CGO_ENABLED=0 go build -o gopanel .

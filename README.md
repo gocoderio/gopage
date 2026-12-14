@@ -30,15 +30,15 @@ panel and runs the program there.
 ## What you need
 
 - macOS, on Apple silicon or Intel. There is no Windows or Linux version.
-- Go 1.26 or newer and the Xcode command line tools, to build it.
+- Go 1.26 or newer, to build it. No C compiler is needed.
 - A chat web app that can use MCP tools over Streamable HTTP, and a model.
 
 ## Build
 
-    make
+    go build
 
-This runs `go build` with cgo turned on, as the window is written in
-Objective-C.
+The window is made with Apple's frameworks, called from Go through
+[purego](https://github.com/ebitengine/purego), so cgo is not used.
 
 ## Run
 

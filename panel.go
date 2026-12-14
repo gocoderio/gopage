@@ -1,22 +1,11 @@
 package main
 
-/*
-#cgo CFLAGS: -fobjc-arc
-#cgo LDFLAGS: -framework Cocoa -framework WebKit
-#include <stdlib.h>
-#include "panel.h"
-*/
-import "C"
-
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strings"
-	"sync"
 	"sync/atomic"
-	"unsafe"
 )
 
 type panelAnswer struct {
@@ -24,37 +13,23 @@ type panelAnswer struct {
 	err  error
 }
 
-var (
-	lastRequest atomic.Uint64
-	waiting     sync.Map // request id -> chan panelAnswer
-)
+var lastRequest atomic.Uint64
 
-//export goPanelResult
-func goPanelResult(reqID C.ulonglong, result *C.char, errText *C.char) {
-	ch, ok := waiting.LoadAndDelete(uint64(reqID))
-	if !ok {
-		return // the caller gave up
-	}
-	var answer panelAnswer
-	if errText != nil {
-		answer.err = errors.New(C.GoString(errText))
-	} else if result != nil {
-		answer.text = C.GoString(result)
-	}
-	ch.(chan panelAnswer) <- answer
-}
-
-// ask sends one request to the panel and waits for its answer.
-func ask(ctx context.Context, send func(reqID C.ulonglong)) (string, error) {
-	reqID := lastRequest.Add(1)
+// ask runs send on the main thread and waits for the answer that it gives.
+func ask(ctx context.Context, send func(answer func(panelAnswer))) (string, error) {
 	ch := make(chan panelAnswer, 1)
-	waiting.Store(reqID, ch)
-	send(C.ulonglong(reqID))
+	onMain(func() {
+		send(func(a panelAnswer) {
+			select {
+			case ch <- a:
+			default: // answered before
+			}
+		})
+	})
 	select {
-	case answer := <-ch:
-		return answer.text, answer.err
+	case a := <-ch:
+		return a.text, a.err
 	case <-ctx.Done():
-		waiting.Delete(reqID)
 		return "", ctx.Err()
 	}
 }
@@ -67,9 +42,7 @@ type PageInfo struct {
 
 // Navigate loads url in the panel and waits until the page has loaded.
 func Navigate(ctx context.Context, url string) (PageInfo, error) {
-	cURL := C.CString(url)
-	defer C.free(unsafe.Pointer(cURL))
-	text, err := ask(ctx, func(reqID C.ulonglong) { C.panelNavigate(cURL, reqID) })
+	text, err := ask(ctx, func(answer func(panelAnswer)) { navigate(url, answer) })
 	if err != nil {
 		return PageInfo{}, err
 	}
@@ -81,9 +54,7 @@ func Navigate(ctx context.Context, url string) (PageInfo, error) {
 }
 
 func evalBody(ctx context.Context, body string) (string, error) {
-	cBody := C.CString(body)
-	defer C.free(unsafe.Pointer(cBody))
-	return ask(ctx, func(reqID C.ulonglong) { C.panelEval(cBody, reqID) })
+	return ask(ctx, func(answer func(panelAnswer)) { evaluate(body, answer) })
 }
 
 // A string comes back as it is, anything else as JSON.
@@ -110,20 +81,4 @@ func Eval(ctx context.Context, script string) (string, error) {
 		return text, err
 	}
 	return evalBody(ctx, "const __v = await (async () => {\n"+script+"\n})();"+formatValue)
-}
-
-//export goAppWillTerminate
-func goAppWillTerminate() { stopChat() }
-
-// LoadChat shows url in the left pane.
-func LoadChat(url string) {
-	cURL := C.CString(url)
-	defer C.free(unsafe.Pointer(cURL))
-	C.panelLoadChat(cURL)
-}
-
-// RunApp shows the window and runs the app. It must be called on the main
-// thread and does not return.
-func RunApp(title, shimJS, waitHTML, homeURL string) {
-	C.panelRun(C.CString(title), C.CString(shimJS), C.CString(waitHTML), C.CString(homeURL))
 }

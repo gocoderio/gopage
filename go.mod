@@ -3,6 +3,7 @@ module github.com/gocoderio/gopanel
 go 1.26.0
 
 require (
+	github.com/ebitengine/purego v0.11.3
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	golang.org/x/image v0.49.0
 )
