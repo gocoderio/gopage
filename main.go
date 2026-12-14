@@ -1,4 +1,4 @@
-// Command gopanel shows a chat web app beside a browser panel, and lets
+// Command gochat shows a chat web app beside a browser panel, and lets
 // the chat's AI control that panel through an MCP server.
 package main
 
@@ -84,7 +84,7 @@ func main() {
 		}()
 	}
 
-	RunApp("GoPanel", shimJS, waitPage(*chatURL, mcpURL), *home)
+	RunApp("GoChat", shimJS, waitPage(*chatURL, mcpURL), *home)
 }
 
 // waitPage is shown on the left until the chat web app answers.

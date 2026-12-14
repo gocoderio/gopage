@@ -1,8 +1,8 @@
-# Connects DeepSeek Harness (dsh) to GoPanel, with LM Studio as the model.
+# Connects DeepSeek Harness (dsh) to GoChat, with LM Studio as the model.
 # run.sh beside this file starts all of it. Change the model id below to one
 # that your LM Studio serves.
 - insert:
-    - id: mcp-gopanel
+    - id: mcp-gochat
       name: '@deepseek-ai/dsh-mcp-client'
       config:
         serverName: panel
@@ -17,7 +17,7 @@
       lmstudio:
         apiKeyEnv: LMSTUDIO_API_KEY
         api: openai-completions
-        # GoPanel's model proxy, which passes requests on to LM Studio
+        # GoChat's model proxy, which passes requests on to LM Studio
         # on port 1234 and makes WebP images PNG on the way: LM Studio refuses WebP.
         baseURL: http://127.0.0.1:7332/v1
         # No thinking unless a session picks a level: with thinking on, this

@@ -1,9 +1,14 @@
-# GoPanel
+# GoChat
 
-GoPanel is a Mac desktop window with a chat on the left and a browser panel on
-the right, where the chat's AI can open pages and work in them. You bring the
-chat and the model: any chat web app that can use MCP tools, and any model it
-can reach, such as one on your own computer.
+Chat with any model, beside a browser it can control.
+
+GoChat is a Mac desktop window with a chat on the left and a browser panel on
+the right, where the chat's AI can open pages and work in them.
+
+For now GoChat does not have a chat of its own: it shows a chat web app that
+you run, and gives that app's AI the tools for the browser panel. Any chat web
+app that can use MCP tools will do, with any model it can reach, such as one on
+your own computer.
 
 It was made to use [GoCoder](https://gocoder.io) from a local model: say "open
 gocoder and run a Go program that prints hello", and the AI opens GoCoder in the
@@ -42,15 +47,15 @@ The window is made with Apple's frameworks, called from Go through
 
 ## Run
 
-    ./gopanel -chat http://127.0.0.1:3080 -home https://gocoder.io/app/
+    ./gochat -chat http://127.0.0.1:3080 -home https://gocoder.io/app/
 
-Then add GoPanel's MCP server, `http://127.0.0.1:7331/mcp`, in your chat app's
+Then add GoChat's MCP server, `http://127.0.0.1:7331/mcp`, in your chat app's
 settings.
 
 | Flag | What it sets |
 |---|---|
 | `-chat` | Address of the chat web app shown on the left |
-| `-start` | A shell command that starts the chat web app. The first http address it prints is shown on the left, in place of `-chat`, and the command is stopped when GoPanel quits |
+| `-start` | A shell command that starts the chat web app. The first http address it prints is shown on the left, in place of `-chat`, and the command is stopped when GoChat quits |
 | `-dir` | Folder to run the `-start` command in |
 | `-home` | Address the panel opens at start |
 | `-site` | A name for an address, as `name=address`, that the AI can open by name. Repeatable |
@@ -60,7 +65,7 @@ settings.
 
 ## Example: DeepSeek Harness and LM Studio
 
-[examples/dsh-lmstudio](examples/dsh-lmstudio) runs GoPanel with
+[examples/dsh-lmstudio](examples/dsh-lmstudio) runs GoChat with
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) as the chat
 and a model in [LM Studio](https://lmstudio.ai) on port 1234:
 

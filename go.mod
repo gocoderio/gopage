@@ -1,4 +1,4 @@
-module github.com/gocoderio/gopanel
+module github.com/gocoderio/gochat
 
 go 1.26.0
 
