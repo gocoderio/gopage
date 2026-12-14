@@ -1,4 +1,4 @@
-module github.com/gocoderio/gochat
+module github.com/gocoderio/gopage
 
 go 1.26.0
 

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Starts GoChat with DeepSeek Harness as its chat and LM Studio as the model.
+# Starts GoPage with DeepSeek Harness as its chat and LM Studio as the model.
 # Needs Node (see dsh's own requirements) and LM Studio's server on port 1234.
-cd "$(dirname "$0")/../.." && mkdir -p workspace && make -s && exec ./gochat \
+cd "$(dirname "$0")/../.." && mkdir -p workspace && make -s && exec ./gopage \
   -home https://gocoder.io/app/ \
   -site gocoder=https://gocoder.io/app/ \
   -site gocoder.io=https://gocoder.io/app/ \

@@ -272,7 +272,7 @@ func didFinishLaunching(self objc.ID, cmd objc.SEL, _ objc.ID) {
 		frame, titled|closable|miniaturizable|resizable, buffered, false)
 	send(window, "setReleasedWhenClosed:", false)
 	send(window, "setTitle:", nsString(titleText))
-	sendTo[bool](window, "setFrameAutosaveName:", nsString("GoChatMain"))
+	sendTo[bool](window, "setFrameAutosaveName:", nsString("GoPageMain"))
 
 	split = send(send(class("NSSplitView"), "alloc"), "initWithFrame:", frame)
 	send(split, "setVertical:", true)
@@ -372,7 +372,7 @@ func RunApp(title, shimJS, waitHTML, homeURL string) {
 	}
 	titleText, shimText, waitText, homeAddress = title, shimJS, waitHTML, homeURL
 
-	controllerClass, err := objc.RegisterClass("GoChatController", objc.GetClass("NSObject"),
+	controllerClass, err := objc.RegisterClass("GoPageController", objc.GetClass("NSObject"),
 		[]*objc.Protocol{objc.GetProtocol("NSApplicationDelegate"), objc.GetProtocol("WKNavigationDelegate"), objc.GetProtocol("WKUIDelegate")},
 		nil,
 		[]objc.MethodDef{
