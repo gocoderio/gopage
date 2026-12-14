@@ -1,0 +1,41 @@
+# Connects DeepSeek Harness (dsh) to GoPanel, with LM Studio as the model.
+# run.sh beside this file starts all of it. Change the model id below to one
+# that your LM Studio serves.
+- insert:
+    - id: mcp-gopanel
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: panel
+        transport: streamable-http
+        url: http://127.0.0.1:7331/mcp
+
+# The model: LM Studio's local server. It checks no key, but the provider needs
+# one named, so start dsh with LMSTUDIO_API_KEY set to any text.
+- id: llm-pi-ai
+  config:
+    providers:
+      lmstudio:
+        apiKeyEnv: LMSTUDIO_API_KEY
+        api: openai-completions
+        # GoPanel's model proxy, which passes requests on to LM Studio
+        # on port 1234 and makes WebP images PNG on the way: LM Studio refuses WebP.
+        baseURL: http://127.0.0.1:7332/v1
+        # No thinking unless a session picks a level: with thinking on, this
+        # model has run on inside one reply for many minutes.
+        reasoning: off
+        models:
+          - id: qwen/qwen4-35b-a3b
+            contextWindow: 65536 # what LM Studio loaded it with
+            maxTokens: 4096 # most tokens of one reply, so that a reply that runs on is cut short
+            input: [text, image] # it reads images; dsh takes a model entered by hand as text only
+            reasoningEfforts:
+              off: none
+              low: low
+              medium: medium
+              high: high
+
+# New sessions use the LM Studio model.
+- id: agent-default-model
+  config:
+    provider: lmstudio
+    model: qwen/qwen4-35b-a3b

@@ -1,0 +1,94 @@
+# GoPanel
+
+GoPanel is a Mac desktop window with a chat on the left and a browser panel on
+the right, where the chat's AI can open pages and work in them. You bring the
+chat and the model: any chat web app that can use MCP tools, and any model it
+can reach, such as one on your own computer.
+
+It was made to use [GoCoder](https://gocoder.io) from a local model: say "open
+gocoder and run a Go program that prints hello", and the AI opens GoCoder in the
+panel and runs the program there.
+
+## What it does
+
+- Shows a chat web app and a browser panel side by side in one window.
+- Serves the panel's tools over MCP, so the chat's AI can use the panel:
+
+  | Tool | What it does |
+  |---|---|
+  | `browser_open` | Opens an address in the panel and waits for the page to load |
+  | `browser_read` | Returns the address, title and visible text of the page |
+  | `browser_eval` | Runs JavaScript in the page and returns its value; promises are awaited |
+  | `list_web_tools` | Lists the WebMCP tools that the page offers |
+  | `call_web_tool` | Calls one of them |
+
+- Makes WebMCP work in the system web view, which has no `modelContext` of its
+  own: a small script records the tools a page registers.
+- Optionally passes model requests on to your model server and makes WebP
+  images PNG on the way, for servers that refuse WebP.
+
+## What you need
+
+- macOS, on Apple silicon or Intel. There is no Windows or Linux version.
+- Go 1.26 or newer and the Xcode command line tools, to build it.
+- A chat web app that can use MCP tools over Streamable HTTP, and a model.
+
+## Build
+
+    make
+
+This runs `go build` with cgo turned on, as the window is written in
+Objective-C.
+
+## Run
+
+    ./gopanel -chat http://127.0.0.1:3080 -home https://gocoder.io/app/
+
+Then add GoPanel's MCP server, `http://127.0.0.1:7331/mcp`, in your chat app's
+settings.
+
+| Flag | What it sets |
+|---|---|
+| `-chat` | Address of the chat web app shown on the left |
+| `-start` | A shell command that starts the chat web app. The first http address it prints is shown on the left, in place of `-chat`, and the command is stopped when GoPanel quits |
+| `-dir` | Folder to run the `-start` command in |
+| `-home` | Address the panel opens at start |
+| `-site` | A name for an address, as `name=address`, that the AI can open by name. Repeatable |
+| `-mcp` | Address the MCP server listens on. `127.0.0.1:7331` when not given |
+| `-model` | Address of a model server. Requests to `-model-proxy` go on to it, with WebP images made PNG |
+| `-model-proxy` | Address the model proxy listens on. `127.0.0.1:7332` when not given |
+
+## Example: DeepSeek Harness and LM Studio
+
+[examples/dsh-lmstudio](examples/dsh-lmstudio) runs GoPanel with
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) as the chat
+and a model in [LM Studio](https://lmstudio.ai) on port 1234:
+
+    examples/dsh-lmstudio/run.sh
+
+Before the first run, change the model id in `panel.cordis.yml` to one that
+your LM Studio serves. DeepSeek Harness needs Node, and is a developer preview
+that can run commands on your computer: read its safety notice first.
+
+That file also sets three things that a local model needed here: thinking off
+unless you pick a level, at most 4096 tokens for one reply, and image input.
+
+## Security
+
+- The MCP server and the model proxy listen on this computer only, and refuse
+  requests that come from web pages.
+- Any program on this computer can call the MCP server, and so can run
+  JavaScript in the panel, also in sites where you are signed in there. Do not
+  sign in to sites in the panel that you would not let those programs use.
+- The AI runs the JavaScript that it writes in the pages it opens. What your
+  chat app asks you to approve is up to that app.
+
+## Not done yet
+
+- There are no automatic tests.
+- The window has no back and forward buttons, downloads or tabs.
+- A page's request to open a new window opens in the panel instead.
+
+## License
+
+[Apache 2.0](LICENSE)
