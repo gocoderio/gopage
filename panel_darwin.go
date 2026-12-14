@@ -102,19 +102,11 @@ func goString(str objc.ID) string {
 	return strings.Clone(sendTo[string](str, "UTF8String"))
 }
 
-// nsURL gives the address that text is, or 0. Text with no scheme is https,
-// or http on this computer.
+// nsURL gives the address that text is, or 0.
 func nsURL(text string) objc.ID {
-	t := strings.TrimSpace(text)
+	t := fullAddress(text)
 	if t == "" {
 		return 0
-	}
-	if !strings.Contains(t, "://") && !strings.HasPrefix(t, "about:") {
-		if strings.HasPrefix(t, "localhost") || strings.HasPrefix(t, "127.0.0.1") {
-			t = "http://" + t
-		} else {
-			t = "https://" + t
-		}
 	}
 	return send(class("NSURL"), "URLWithString:", nsString(t))
 }
@@ -131,6 +123,9 @@ var (
 	homeAddress, chatAddress       string
 	pendingNav                     func(panelAnswer) // the navigation that waits for its page
 )
+
+// windowReady is closed when the window is there.
+var windowReady = make(chan struct{})
 
 var (
 	jobsMu sync.Mutex
@@ -183,8 +178,16 @@ func finishNav(err error) {
 		answer(panelAnswer{err: err})
 		return
 	}
-	data, _ := json.Marshal(PageInfo{URL: panelAddress(), Title: goString(send(panelView, "title"))})
-	answer(panelAnswer{text: string(data)})
+	// The page is asked for its title: the web view's own copy of it can
+	// still be empty when the page has just loaded.
+	info := PageInfo{URL: panelAddress(), Title: goString(send(panelView, "title"))}
+	evaluate("return document.title", func(title panelAnswer) {
+		if title.err == nil {
+			info.Title = title.text
+		}
+		data, _ := json.Marshal(info)
+		answer(panelAnswer{text: string(data)})
+	})
 }
 
 // navigate is the AI's navigation: one at a time, a newer one replaces the older.
@@ -344,6 +347,7 @@ func didFinishLaunching(self objc.ID, cmd objc.SEL, _ objc.ID) {
 	if home := nsURL(homeAddress); home != 0 {
 		load(panelView, home)
 	}
+	close(windowReady)
 }
 
 func showAddress() {

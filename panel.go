@@ -82,3 +82,16 @@ func Eval(ctx context.Context, script string) (string, error) {
 	}
 	return evalBody(ctx, "const __v = await (async () => {\n"+script+"\n})();"+formatValue)
 }
+
+// fullAddress gives text as an address with a scheme: text with none is
+// https, or http when it is on this computer. Empty text stays empty.
+func fullAddress(text string) string {
+	t := strings.TrimSpace(text)
+	if t == "" || strings.Contains(t, "://") || strings.HasPrefix(t, "about:") {
+		return t
+	}
+	if strings.HasPrefix(t, "localhost") || strings.HasPrefix(t, "127.0.0.1") {
+		return "http://" + t
+	}
+	return "https://" + t
+}

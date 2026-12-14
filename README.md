@@ -10,9 +10,9 @@ you run, and gives that app's AI the tools for the browser panel. Any chat web
 app that can use MCP tools will do, with any model it can reach, such as one on
 your own computer.
 
-It was made to use [GoCoder](https://gocoder.io) from a local model: say "open
-gocoder and run a Go program that prints hello", and the AI opens GoCoder in the
-panel and runs the program there.
+It works with any web page. One use is [GoCoder](https://gocoder.io) with a
+model on your own computer: say "open gocoder and run a Go program that prints
+hello", and the AI opens GoCoder in the panel and runs the program there.
 
 ## What it does
 
@@ -63,6 +63,17 @@ settings.
 | `-model` | Address of a model server. Requests to `-model-proxy` go on to it, with WebP images made PNG |
 | `-model-proxy` | Address the model proxy listens on. `127.0.0.1:7332` when not given |
 
+## Test
+
+    go test
+
+This opens the window for about a second: some of the tests load pages from a
+server in the test and use the panel through the MCP tools, as a chat's AI
+does. They need a Mac with a screen session, and no network. To leave those
+out:
+
+    go test -short
+
 ## Example: DeepSeek Harness and LM Studio
 
 [examples/dsh-lmstudio](examples/dsh-lmstudio) runs GoPage with
@@ -90,7 +101,8 @@ unless you pick a level, at most 4096 tokens for one reply, and image input.
 
 ## Not done yet
 
-- There are no automatic tests.
+- The tests do not cover the menus, the address field, or a chat app and a
+  model working with the panel from end to end.
 - The window has no back and forward buttons, downloads or tabs.
 - A page's request to open a new window opens in the panel instead.
 
